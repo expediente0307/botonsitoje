@@ -561,7 +561,7 @@
     <div class="card-body">
       <div class="bot-badge mono">● SISTEMA EN LÍNEA</div>
       <h1>Diagnóstico de sistema:<br>Baobao v1.0<span class="cursor"></span></h1>
-      <p class="subtitle">Reportan que ayer se durmió triste. Selecciona cómo amaneciste hoy para revisar qué parche instalar:</p>
+      <p class="subtitle">Reportan que ayer estuvo triste triste. Selecciona cómo amaneciste hoy para revisar qué parche instalar:</p>
 
       <div class="mood-list">
         <button class="mood-btn" data-mood="bajoneado">
@@ -573,7 +573,7 @@
           <span class="tag mono">alerta</span>
         </button>
         <button class="mood-btn" data-mood="bobo">
-          <span class="left"><span>🤪</span><span>Modo bobo</span></span>
+          <span class="left"><span>🤪</span><span>Muy feliz</span></span>
           <span class="tag mono">crítico</span>
         </button>
       </div>
@@ -608,7 +608,7 @@
   <section id="screenPatch" class="step2-wrap hidden">
     <div id="quoteCard" class="quote-card">
       <span id="quoteTag" class="quote-tag">Parche listo</span>
-      <p id="quoteText">Aprieta el botón cada vez que quieras un poquito de cariño, una talla o distraerte un rato.</p>
+      <p id="quoteText">Aprieta el botón cada vez que quieras un poquito de cariño o distraerte un rato.</p>
     </div>
 
     <button id="btnPatch" class="patch-btn" aria-label="Aplicar parche de cariño">
@@ -653,27 +653,27 @@
     // Frases cortitas que salen al apretar "Aplicar parche"
     // Formato: { tag: "etiqueta corta", text: "tu frase aquí" }
     const FRASES = [
-      { tag: "cariño",   text: "Primero que todo: te quiero muchísimo, Baobao. De verdad." },
-      { tag: "talla",    text: "Diagnóstico confirmado: exceso de ser bobo y déficit crítico de mimos." },
-      { tag: "bajón",    text: "Receta oficial de hoy: pizza de Little Caesars y papas de Wendy's." },
-      { tag: "equipo",   text: "Aunque ayer te hayas dormido triste, hoy no te toca cargar nada solo." },
-      { tag: "nico",     text: "Nico te manda un Hushushus táctico directo a la moral." },
-      { tag: "talla",    text: "Chistoso… ¿viste cómo sí te podía sacar una mini sonrisa?" },
+      { tag: "cariño",   text: "Primero que todo: te quiero muchísimo, Baobao, de verdad." },
+      { tag: "talla",    text: "Diagnóstico confirmado: exceso de belleza y cara que dan ganas de llenarlo de besos todo un dia entero." },
+      { tag: "bajón",    text: "Receta oficial de hoy: pizza y un completo para ser más bonito de hoy que etsa leyendo esto je." },
+      { tag: "equipo",   text: "Aunque ayer casi discutimos un poquis, hoy es dia de puro amor." },
+      { tag: "nico",     text: "Nico te manda muchos besitos en tu cara toda bonita, muuuuuchoooorrr cuac cuac." },
+      { tag: "talla",    text: "Un chiste: -Abuelo, ¿por qué estás delante del ordenador con los ojos cerrados? - Es que Windows me ha dicho que cierre las pestañas. Esta muy fome lose pipippip" },
       { tag: "plan",     text: "Promesa pendiente: próximo abrazo largo en el nidito de amor." },
-      { tag: "anime",    text: "En un trébol de 5 hojas vive un demonio; en ti vive pura gente bacán." },
+      { tag: "anime",    text: "En un trébol de 5 hojas vive un demonio; en ti vive pura sabiduria je." },
       { tag: "mimos",    text: "Aprieta tres veces seguidas si necesitas un abrazo apretadito." },
-      { tag: "calma",    text: "No tienes que poder con todo hoy; basta con respirar un ratito." },
-      { tag: "robótica", text: "Si fueras un robot, igual te daría mantenimiento con puras papas fritas." },
-      { tag: "juego",    text: "Ni en una run de The Binding of Isaac te dejo botado, aquí estoy siempre." },
+      { tag: "calma",    text: "Sonrie mucho baobao te ves muy bonito asi, eres bellisimo." },
+      { tag: "robótica", text: "Hoy intenté concentrarme, pero apareciste en mi mente con muy poca ropa jejejjejejejejjr.." },
+      { tag: "juego",    text: "Acabo d epensar en tu sonrisa baobao, me crecieron las ganss de verte pipi." },
       { tag: "talla",    text: "Error 404: motivo para dudar de cuánto te quiere niquito no encontrado." },
-      { tag: "cariño",   text: "Me encanta hablar contigo hasta de las puras tonteras del día." },
+      { tag: "cariño",   text: "Me encanta hablar contigo, cualquier cosa que sea." },
       { tag: "mimos",    text: "Si pudiera cruzar de Ovalle a Santiago en un clic, ya estaría ahí." }
     ];
 
     // Mensaje especial al llegar a META_SORPRESA toques
     const MENSAJE_FINAL = {
       titulo: "¡Sistema reparado!",
-      texto: "Ya, cero drama y cero presión: quería que tuvieras un ratito liviano después de que ayer te dormiste triste. Gracias por ser tan bacán conmigo, te quiero un montón y te prometo el próximo abrazo gigante en nuestro nidito de amor apenas vuelva a Santiago. Puedes seguir apretando el botón todas las veces que quieras 💕"
+      texto: "Ya, mi baobao: quería que tuvieras un ratito liviano después de que ayer. Gracias por ser tan bueno conmigo, te quiero un montón y te prometo el próximo abrazo gigante en nuestro nidito de amor apenas vuelva a Santiago. Puedes seguir apretando el botón todas las veces que quieras 💕"
     };
 
     // Mensajes de la barrita de diagnóstico según qué elija Mati
@@ -684,7 +684,7 @@
           { text: "> Escaneando niveles de ánimo... [BAJO]", cls: "" },
           { text: "> Alerta: faltan mimos de niquito en el sistema", cls: "warn" },
           { text: "> Verificando respaldo emocional (Nico)... [ACTIVO]", cls: "" },
-          { text: "> Emergencia nivel 5: se recomienda pizza o papas + cariño urgente", cls: "ok" }
+          { text: "> Emergencia nivel 5: se recomienda pizza o un completo + cariño urgente", cls: "ok" }
         ]
       },
       hambre: {
@@ -697,9 +697,9 @@
         ]
       },
       bobo: {
-        titulo: "Modo: Bobo",
+        titulo: "Modo: Feliz",
         logs: [
-          { text: "> Analizando cerebro de Baobao... [CHISTOSO DETECTADO]", cls: "" },
+          { text: "> Analizando cerebro de Baobao... [SONRISA DE NICO   DETECTADO]", cls: "" },
           { text: "> Reproduciendo audio: \"Hushushus\" en bucle...", cls: "warn" },
           { text: "> Buscando seriedad en memoria RAM... [NO ENCONTRADA]", cls: "" },
           { text: "> Diagnóstico final: igual te quiero demasiado así", cls: "ok" }
