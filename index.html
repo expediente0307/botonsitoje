@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Baobao v1.0 — Diagnóstico</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --bg-base: #1b1829;
+      --bg-glow: #382a54;
+      --card: rgba(30, 26, 46, 0.86);
+      --border: rgba(255, 224, 214, 0.16);
+      --text: #fff8f4;
+      --muted: #cfc4dc;
+      --accent: #ff8aa8;
+      --accent-dark: #c74d6e;
+      --mint: #8ef0c0;
+      --amber: #ffd17d;
+    }
+
+    html, body {
+      min-height: 100%;
+      width: 100%;
+      background-color: var(--bg-base);
+      background-image: radial-gradient(circle at 50% 18%, var(--bg-glow), var(--bg-base) 72%);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      transition: background-color 0.7s ease, background-image 0.7s ease;
+      overflow-x: hidden;
+    }
+
+    body {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: max(16px, env(safe-area-inset-top)) 16px max(22px, env(safe-area-inset-bottom));
+      position: relative;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    /* Barra superior */
+    .top-bar {
+      position: fixed;
+      top: max(12px, env(safe-area-inset-top));
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .top-bar > * {
+      pointer-events: auto;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .pill {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 13px;
+      border-radius: 99px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      backdrop-filter: blur(8px);
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text);
+      font-size: 1rem;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: transform 0.08s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* Ventana estilo consola cute */
+    .app-card {
+      width: min(440px, 100%);
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 26px;
+      overflow: hidden;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.42);
+      backdrop-filter: blur(12px);
+      z-index: 5;
+      animation: fadeUp 0.35s ease;
+    }
+
+    .term-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: rgba(0, 0, 0, 0.24);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+    .dot.r { background: #ff7b89; }
+    .dot.y { background: #ffd17d; }
+    .dot.g { background: #8ef0c0; }
+
+    .term-title {
+      font-size: 0.78rem;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    .card-body {
+      padding: 24px 20px 26px;
+    }
+
+    /* Bot/corazón decorativo */
+    .bot-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(142, 240, 192, 0.14);
+      border: 1px solid rgba(142, 240, 192, 0.35);
+      color: var(--mint);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 99px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      line-height: 1.25;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      font-size: 0.94rem;
+      color: var(--muted);
+      line-height: 1.45;
+      margin-bottom: 20px;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 8px;
+      height: 1.05em;
+      background: var(--mint);
+      vertical-align: -2px;
+      margin-left: 3px;
+      animation: blink 1s steps(1) infinite;
+    }
+
+    /* Opciones paso 1 */
+    .mood-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .mood-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px 16px;
+      border-radius: 16px;
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.1s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .mood-btn:hover {
+      background: rgba(255, 255, 255, 0.11);
+      border-color: rgba(255, 138, 168, 0.55);
+    }
+
+    .mood-btn:active {
+      transform: scale(0.97);
+    }
+
+    .mood-btn .left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mood-btn .tag {
+      font-size: 0.72rem;
+      color: var(--amber);
+      background: rgba(255, 209, 125, 0.12);
+      padding: 3px 8px;
+      border-radius: 8px;
+    }
+
+    /* Pantalla de escaneo */
+    .progress-wrap {
+      width: 100%;
+      height: 16px;
+      background: rgba(255, 255, 255, 0.09);
+      border-radius: 99px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      margin-bottom: 8px;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #ff7b89, #ffd17d, #8ef0c0);
+      transition: width 0.25s ease;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .log-box {
+      background: rgba(0, 0, 0, 0.34);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 13px 14px;
+      min-height: 138px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .log-line {
+      font-size: 0.8rem;
+      line-height: 1.4;
+      color: #e9e0f5;
+      animation: fadeUp 0.25s ease;
+    }
+
+    .log-line.warn { color: var(--amber); }
+    .log-line.ok { color: var(--mint); font-weight: 700; }
+
+    /* Paso 2: Botón anti-bajón */
+    .step2-wrap {
+      width: min(440px, 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 18px;
+      z-index: 5;
+      padding-top: 44px;
+      animation: fadeUp 0.35s ease;
+    }
+
+    .quote-card {
+      width: 100%;
+      min-height: 136px;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 24px;
+      padding: 20px 20px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.32);
+      backdrop-filter: blur(12px);
+      transition: transform 0.15s ease;
+    }
+
+    .quote-card.pop {
+      animation: cardPop 0.22s ease;
+    }
+
+    .quote-tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--mint);
+      background: rgba(142, 240, 192, 0.14);
+      padding: 4px 10px;
+      border-radius: 99px;
+    }
+
+    #quoteText {
+      font-size: 1.08rem;
+      line-height: 1.48;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* Botón gigante tipo fidget */
+    .patch-btn {
+      width: min(240px, 72vw);
+      height: min(240px, 72vw);
+      border-radius: 50%;
+      border: 6px solid rgba(255, 255, 255, 0.28);
+      background: radial-gradient(circle at 32% 28%, #ffb0c4 0%, #ff759b 58%, #e24e79 100%);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow:
+        0 12px 0 #a32f52,
+        0 20px 44px rgba(255, 117, 155, 0.36),
+        inset 0 4px 12px rgba(255, 255, 255, 0.45);
+      transition: transform 0.07s ease, box-shadow 0.07s ease, filter 0.12s ease;
+    }
+
+    .patch-btn:active,
+    .patch-btn.pressed {
+      transform: translateY(8px) scale(0.97);
+      box-shadow:
+        0 4px 0 #a32f52,
+        0 10px 24px rgba(255, 117, 155, 0.3),
+        inset 0 4px 12px rgba(255, 255, 255, 0.35);
+    }
+
+    .patch-emoji {
+      font-size: 2.8rem;
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .patch-label {
+      font-size: 1.15rem;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      pointer-events: none;
+    }
+
+    .patch-sub {
+      font-size: 0.76rem;
+      opacity: 0.9;
+      pointer-events: none;
+    }
+
+    /* Barrita hacia sorpresa */
+    .goal-box {
+      width: 100%;
+      max-width: 310px;
+    }
+
+    .goal-text {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .goal-track {
+      width: 100%;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .goal-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #ff8aa8, #ffd17d, #8ef0c0);
+      transition: width 0.25s ease;
+    }
+
+    /* Botones secundarios / primarios */
+    .primary-btn {
+      width: 100%;
+      padding: 14px 20px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #ff99b3, #ef668b);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #b03658;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+
+    .primary-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #b03658;
+    }
+
+    .ghost-btn {
+      width: 100%;
+      padding: 12px 18px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Modal sorpresa */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 9, 20, 0.72);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 40;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .modal-card {
+      width: min(410px, 100%);
+      background: #241f38;
+      border: 2px solid rgba(142, 240, 192, 0.45);
+      border-radius: 26px;
+      padding: 26px 22px 22px;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+      animation: cardPop 0.3s ease;
+    }
+
+    .modal-icon {
+      font-size: 2.6rem;
+      margin-bottom: 6px;
+    }
+
+    .modal-card h2 {
+      font-size: 1.45rem;
+      color: var(--mint);
+      margin-bottom: 10px;
+    }
+
+    .modal-card p {
+      font-size: 0.97rem;
+      line-height: 1.55;
+      color: var(--text);
+      margin-bottom: 20px;
+    }
+
+    .modal-btns {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Partículas flotantes */
+    .particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 50;
+      font-size: 1.35rem;
+      transform: translate(-50%, -50%);
+      animation: floatAway 0.95s ease-out forwards;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    @keyframes cardPop {
+      0% { transform: scale(0.95); }
+      55% { transform: scale(1.02); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes floatAway {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(0.6);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.25) rotate(var(--rot));
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Barra superior (visible en Paso 2) -->
+  <div id="topBar" class="top-bar hidden">
+    <div id="tapCounter" class="pill mono">Toques: 0</div>
+    <div class="top-actions">
+      <button id="btnMute" class="icon-btn" aria-label="Sonido">🔊</button>
+      <button id="btnRestart" class="icon-btn" aria-label="Volver al diagnóstico" title="Volver al escáner">↻</button>
+    </div>
+  </div>
+
+  <!-- PASO 1A: Selector inicial -->
+  <section id="screenIntro" class="app-card">
+    <div class="term-head">
+      <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+      <div class="term-title mono">baobao_v1.0.exe</div>
+    </div>
+    <div class="card-body">
+      <div class="bot-badge mono">● SISTEMA EN LÍNEA</div>
+      <h1>Diagnóstico de sistema:<br>Baobao v1.0<span class="cursor"></span></h1>
+      <p class="subtitle">Reportan que ayer se durmió triste. Selecciona cómo amaneciste hoy para revisar qué parche instalar:</p>
+
+      <div class="mood-list">
+        <button class="mood-btn" data-mood="bajoneado">
+          <span class="left"><span>🥺</span><span>Bajoneado</span></span>
+          <span class="tag mono">prioridad</span>
+        </button>
+        <button class="mood-btn" data-mood="hambre">
+          <span class="left"><span>🍕</span><span>Con hambre</span></span>
+          <span class="tag mono">alerta</span>
+        </button>
+        <button class="mood-btn" data-mood="bobo">
+          <span class="left"><span>🤪</span><span>Modo bobo</span></span>
+          <span class="tag mono">crítico</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PASO 1B: Barra de diagnóstico -->
+  <section id="screenScan" class="app-card hidden">
+    <div class="term-head">
+      <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+      <div class="term-title mono">escaneando_mati.log</div>
+    </div>
+    <div class="card-body">
+      <h1 id="scanTitle">Escaneando sistema…</h1>
+      <p class="subtitle">No hagas nada, solo relájate un segundo mientras corre el análisis.</p>
+
+      <div class="progress-wrap">
+        <div id="scanBar" class="progress-fill"></div>
+      </div>
+      <div class="progress-meta mono">
+        <span id="scanStatus">Iniciando…</span>
+        <span id="scanPct">0%</span>
+      </div>
+
+      <div id="logBox" class="log-box mono"></div>
+
+      <button id="btnGoPatch" class="primary-btn hidden">Abrir botón anti-bajón →</button>
+    </div>
+  </section>
+
+  <!-- PASO 2: Botón anti-bajón tipo fidget -->
+  <section id="screenPatch" class="step2-wrap hidden">
+    <div id="quoteCard" class="quote-card">
+      <span id="quoteTag" class="quote-tag">Parche listo</span>
+      <p id="quoteText">Aprieta el botón cada vez que quieras un poquito de cariño, una talla o distraerte un rato.</p>
+    </div>
+
+    <button id="btnPatch" class="patch-btn" aria-label="Aplicar parche de cariño">
+      <span class="patch-emoji">💗</span>
+      <span class="patch-label">Aplicar parche</span>
+      <span class="patch-sub">toca las veces que quieras</span>
+    </button>
+
+    <div class="goal-box">
+      <div class="goal-text mono">
+        <span id="goalLabel">Progreso sorpresa</span>
+        <span id="goalCount">0/12</span>
+      </div>
+      <div class="goal-track">
+        <div id="goalFill" class="goal-fill"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOQUE SORPRESA: Sistema reparado -->
+  <div id="rewardModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-icon">🎉💗</div>
+      <div class="bot-badge mono" style="margin-bottom: 10px;">PARCHE INSTALADO</div>
+      <h2 id="finalTitle">¡Sistema reparado!</h2>
+      <p id="finalMessage"></p>
+      <div class="modal-btns">
+        <button id="btnKeepTapping" class="primary-btn">Seguir apretando 💕</button>
+        <button id="btnRescan" class="ghost-btn">Correr otro diagnóstico ↻</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==============================================================
+       1. EDITA O AGREGA TUS FRASES AQUÍ (no rompe nada del código)
+       ============================================================== */
+
+    // Cantidad de toques para desbloquear el mensaje sorpresa (ej: 10, 12 o 15)
+    const META_SORPRESA = 12;
+
+    // Frases cortitas que salen al apretar "Aplicar parche"
+    // Formato: { tag: "etiqueta corta", text: "tu frase aquí" }
+    const FRASES = [
+      { tag: "cariño",   text: "Primero que todo: te quiero muchísimo, Baobao. De verdad." },
+      { tag: "talla",    text: "Diagnóstico confirmado: exceso de ser bobo y déficit crítico de mimos." },
+      { tag: "bajón",    text: "Receta oficial de hoy: pizza de Little Caesars y papas de Wendy's." },
+      { tag: "equipo",   text: "Aunque ayer te hayas dormido triste, hoy no te toca cargar nada solo." },
+      { tag: "nico",     text: "Nico te manda un Hushushus táctico directo a la moral." },
+      { tag: "talla",    text: "Chistoso… ¿viste cómo sí te podía sacar una mini sonrisa?" },
+      { tag: "plan",     text: "Promesa pendiente: próximo abrazo largo en el nidito de amor." },
+      { tag: "anime",    text: "En un trébol de 5 hojas vive un demonio; en ti vive pura gente bacán." },
+      { tag: "mimos",    text: "Aprieta tres veces seguidas si necesitas un abrazo apretadito." },
+      { tag: "calma",    text: "No tienes que poder con todo hoy; basta con respirar un ratito." },
+      { tag: "robótica", text: "Si fueras un robot, igual te daría mantenimiento con puras papas fritas." },
+      { tag: "juego",    text: "Ni en una run de The Binding of Isaac te dejo botado, aquí estoy siempre." },
+      { tag: "talla",    text: "Error 404: motivo para dudar de cuánto te quiere niquito no encontrado." },
+      { tag: "cariño",   text: "Me encanta hablar contigo hasta de las puras tonteras del día." },
+      { tag: "mimos",    text: "Si pudiera cruzar de Ovalle a Santiago en un clic, ya estaría ahí." }
+    ];
+
+    // Mensaje especial al llegar a META_SORPRESA toques
+    const MENSAJE_FINAL = {
+      titulo: "¡Sistema reparado!",
+      texto: "Ya, cero drama y cero presión: quería que tuvieras un ratito liviano después de que ayer te dormiste triste. Gracias por ser tan bacán conmigo, te quiero un montón y te prometo el próximo abrazo gigante en nuestro nidito de amor apenas vuelva a Santiago. Puedes seguir apretando el botón todas las veces que quieras 💕"
+    };
+
+    // Mensajes de la barrita de diagnóstico según qué elija Mati
+    const ESCANEOS = {
+      bajoneado: {
+        titulo: "Modo: Bajoneado",
+        logs: [
+          { text: "> Escaneando niveles de ánimo... [BAJO]", cls: "" },
+          { text: "> Alerta: faltan mimos de niquito en el sistema", cls: "warn" },
+          { text: "> Verificando respaldo emocional (Nico)... [ACTIVO]", cls: "" },
+          { text: "> Emergencia nivel 5: se recomienda pizza o papas + cariño urgente", cls: "ok" }
+        ]
+      },
+      hambre: {
+        titulo: "Modo: Con hambre",
+        logs: [
+          { text: "> Midiendo combustible interno... [RESERVA]", cls: "" },
+          { text: "> Emergencia nivel 5: falta pizza de Little Caesars", cls: "warn" },
+          { text: "> Síntoma secundario: antojo de papas de Wendy's", cls: "warn" },
+          { text: "> Solución temporal: parche digital de cariño (cero calorías)", cls: "ok" }
+        ]
+      },
+      bobo: {
+        titulo: "Modo: Bobo",
+        logs: [
+          { text: "> Analizando cerebro de Baobao... [CHISTOSO DETECTADO]", cls: "" },
+          { text: "> Reproduciendo audio: \"Hushushus\" en bucle...", cls: "warn" },
+          { text: "> Buscando seriedad en memoria RAM... [NO ENCONTRADA]", cls: "" },
+          { text: "> Diagnóstico final: igual te quiero demasiado así", cls: "ok" }
+        ]
+      }
+    };
+
+    // Paleta suave de fondos que van cambiando en cada toque (siempre con buen contraste)
+    const PALETAS = [
+      { base: "#1b1829", glow: "#3b2c5c" },
+      { base: "#231727", glow: "#54294c" },
+      { base: "#18212b", glow: "#26485e" },
+      { base: "#192622", glow: "#295443" },
+      { base: "#291c1e", glow: "#593236" },
+      { base: "#221e2b", glow: "#4c385e" },
+      { base: "#1a222b", glow: "#344166" }
+    ];
+
+    /* ==============================================================
+       2. LÓGICA DEL JUEGO (no hace falta tocar nada de aquí para abajo)
+       ============================================================== */
+
+    const screenIntro = document.getElementById("screenIntro");
+    const screenScan = document.getElementById("screenScan");
+    const screenPatch = document.getElementById("screenPatch");
+    const topBar = document.getElementById("topBar");
+
+    const scanTitle = document.getElementById("scanTitle");
+    const scanBar = document.getElementById("scanBar");
+    const scanStatus = document.getElementById("scanStatus");
+    const scanPct = document.getElementById("scanPct");
+    const logBox = document.getElementById("logBox");
+    const btnGoPatch = document.getElementById("btnGoPatch");
+
+    const tapCounter = document.getElementById("tapCounter");
+    const btnMute = document.getElementById("btnMute");
+    const btnRestart = document.getElementById("btnRestart");
+    const btnPatch = document.getElementById("btnPatch");
+    const quoteCard = document.getElementById("quoteCard");
+    const quoteTag = document.getElementById("quoteTag");
+    const quoteText = document.getElementById("quoteText");
+    const goalLabel = document.getElementById("goalLabel");
+    const goalCount = document.getElementById("goalCount");
+    const goalFill = document.getElementById("goalFill");
+
+    const rewardModal = document.getElementById("rewardModal");
+    const finalTitle = document.getElementById("finalTitle");
+    const finalMessage = document.getElementById("finalMessage");
+    const btnKeepTapping = document.getElementById("btnKeepTapping");
+    const btnRescan = document.getElementById("btnRescan");
+
+    let scanTimer = null;
+    let tapCount = 0;
+    let surpriseShown = false;
+    let muted = false;
+    let audioCtx = null;
+    let paletteIdx = 0;
+    let phraseDeck = [];
+    let lastPhraseText = "";
+    let lastTapCoords = null;
+
+    // Inicializar meta visual
+    goalCount.textContent = `0/${META_SORPRESA}`;
+    finalTitle.textContent = MENSAJE_FINAL.titulo;
+    finalMessage.textContent = MENSAJE_FINAL.texto;
+
+    function ensureAudio() {
+      try {
+        if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+      } catch (_) {}
+    }
+
+    function playTone(freq, dur = 0.12, type = "sine", vol = 0.06, delay = 0) {
+      if (muted || !audioCtx) return;
+      try {
+        const now = audioCtx.currentTime + delay;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      } catch (_) {}
+    }
+
+    function vibrate(ms) {
+      try {
+        if (navigator.vibrate) navigator.vibrate(ms);
+      } catch (_) {}
+    }
+
+    function nextPhrase() {
+      if (!phraseDeck.length) {
+        phraseDeck = [...FRASES];
+        for (let i = phraseDeck.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [phraseDeck[i], phraseDeck[j]] = [phraseDeck[j], phraseDeck[i]];
+        }
+        if (phraseDeck.length > 1 && phraseDeck[0].text === lastPhraseText) {
+          [phraseDeck[0], phraseDeck[1]] = [phraseDeck[1], phraseDeck[0]];
+        }
+      }
+      const item = phraseDeck.shift();
+      lastPhraseText = item.text;
+      return item;
+    }
+
+    function spawnParticles(x, y, count = 8, icons = ["💗", "💕", "✨", "💖"]) {
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement("span");
+        el.className = "particle";
+        el.textContent = icons[Math.floor(Math.random() * icons.length)];
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.6;
+        const dist = 60 + Math.random() * 95;
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+        el.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
+        el.style.setProperty("--dy", `${Math.sin(angle) * dist - 55}px`);
+        el.style.setProperty("--rot", `${(Math.random() - 0.5) * 40}deg`);
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 980);
+      }
+    }
+
+    function applyPalette(idx) {
+      const p = PALETAS[idx % PALETAS.length];
+      document.documentElement.style.setProperty("--bg-base", p.base);
+      document.documentElement.style.setProperty("--bg-glow", p.glow);
+    }
+
+    function clearScan() {
+      if (scanTimer) {
+        clearInterval(scanTimer);
+        scanTimer = null;
+      }
+    }
+
+    function startScan(moodKey) {
+      ensureAudio();
+      clearScan();
+      const data = ESCANEOS[moodKey] || ESCANEOS.bajoneado;
+
+      screenIntro.classList.add("hidden");
+      screenScan.classList.remove("hidden");
+      btnGoPatch.classList.add("hidden");
+      scanTitle.textContent = data.titulo;
+      scanBar.style.width = "0%";
+      scanPct.textContent = "0%";
+      scanStatus.textContent = "Analizando…";
+      logBox.innerHTML = "";
+
+      let pct = 0;
+      let logIdx = 0;
+      const thresholds = [8, 34, 62, 92];
+
+      scanTimer = setInterval(() => {
+        pct = Math.min(100, pct + 4);
+        scanBar.style.width = `${pct}%`;
+        scanPct.textContent = `${pct}%`;
+
+        while (logIdx < data.logs.length && pct >= thresholds[logIdx]) {
+          const line = document.createElement("div");
+          line.className = `log-line ${data.logs[logIdx].cls}`;
+          line.textContent = data.logs[logIdx].text;
+          logBox.appendChild(line);
+          playTone(360 + logIdx * 90, 0.08, "triangle", 0.04);
+          logIdx++;
+        }
+
+        if (pct >= 100) {
+          clearScan();
+          scanStatus.textContent = "Diagnóstico completado ✓";
+          btnGoPatch.classList.remove("hidden");
+          vibrate(25);
+          playTone(523.25, 0.14, "sine", 0.06, 0);
+          playTone(659.25, 0.18, "sine", 0.06, 0.08);
+        }
+      }, 95);
+    }
+
+    function openPatchScreen() {
+      ensureAudio();
+      screenScan.classList.add("hidden");
+      screenPatch.classList.remove("hidden");
+      topBar.classList.remove("hidden");
+      playTone(587.33, 0.14, "triangle", 0.05);
+    }
+
+    function handlePatchTap() {
+      ensureAudio();
+      tapCount++;
+      tapCounter.textContent = `Toques: ${tapCount}`;
+
+      // Cambiar color de fondo suavemente
+      paletteIdx++;
+      applyPalette(paletteIdx);
+
+      // Nueva frase sin repetir
+      const item = nextPhrase();
+      quoteTag.textContent = item.tag;
+      quoteText.textContent = item.text;
+      quoteCard.classList.remove("pop");
+      void quoteCard.offsetWidth;
+      quoteCard.classList.add("pop");
+
+      // Vibración cortita y sonido suave
+      vibrate(22);
+      const scale = [440, 493.88, 523.25, 587.33, 659.25, 783.99];
+      playTone(scale[tapCount % scale.length], 0.13, "sine", 0.06);
+
+      // Partículas desde el toque (o desde el centro del botón)
+      const rect = btnPatch.getBoundingClientRect();
+      const px = lastTapCoords ? lastTapCoords.x : rect.left + rect.width / 2;
+      const py = lastTapCoords ? lastTapCoords.y : rect.top + rect.height / 2;
+      lastTapCoords = null;
+      spawnParticles(px, py, 7);
+
+      // Progreso hacia el toque sorpresa
+      const capped = Math.min(META_SORPRESA, tapCount);
+      goalFill.style.width = `${(capped / META_SORPRESA) * 100}%`;
+      if (!surpriseShown) {
+        goalCount.textContent = `${capped}/${META_SORPRESA}`;
+      } else {
+        goalLabel.textContent = "Sistema reparado ✓";
+        goalCount.textContent = `+${tapCount - META_SORPRESA} extras`;
+      }
+
+      if (tapCount === META_SORPRESA && !surpriseShown) {
+        surpriseShown = true;
+        setTimeout(() => {
+          rewardModal.classList.remove("hidden");
+          vibrate([30, 40, 50]);
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 0.24, "triangle", 0.07, i * 0.07));
+          spawnParticles(window.innerWidth / 2, window.innerHeight / 2, 18, ["🎉", "💗", "✨", "🍀", "💕"]);
+        }, 260);
+      }
+    }
+
+    function resetToIntro() {
+      clearScan();
+      rewardModal.classList.add("hidden");
+      screenScan.classList.add("hidden");
+      screenPatch.classList.add("hidden");
+      topBar.classList.add("hidden");
+      screenIntro.classList.remove("hidden");
+      applyPalette(0);
+    }
+
+    // Eventos
+    document.querySelectorAll(".mood-btn").forEach(btn => {
+      btn.addEventListener("click", () => startScan(btn.dataset.mood));
+    });
+
+    btnGoPatch.addEventListener("click", openPatchScreen);
+
+    btnPatch.addEventListener("pointerdown", (e) => {
+      lastTapCoords = { x: e.clientX, y: e.clientY };
+    });
+
+    btnPatch.addEventListener("click", handlePatchTap);
+
+    btnKeepTapping.addEventListener("click", () => {
+      rewardModal.classList.add("hidden");
+      goalLabel.textContent = "Sistema reparado ✓";
+      goalCount.textContent = "¡sigue nomás!";
+    });
+
+    btnRescan.addEventListener("click", resetToIntro);
+    btnRestart.addEventListener("click", resetToIntro);
+
+    btnMute.addEventListener("click", () => {
+      muted = !muted;
+      btnMute.textContent = muted ? "🔇" : "🔊";
+    });
+
+    // Atajo en compu: Espacio o Enter para apretar el botón
+    window.addEventListener("keydown", (e) => {
+      if (!screenPatch.classList.contains("hidden") && rewardModal.classList.contains("hidden")) {
+        if (e.code === "Space" || e.code === "Enter") {
+          e.preventDefault();
+          btnPatch.classList.add("pressed");
+          handlePatchTap();
+          setTimeout(() => btnPatch.classList.remove("pressed"), 110);
+        }
+      }
+    });
+  </script>
+</body>
+</html>
